@@ -110,12 +110,13 @@ def create_app(db_path: Optional[str] = None) -> FastAPI:
         except TimeParseError as exc:
             raise HTTPException(400, str(exc))
         if version is not None:
+            # 只查已发布版:未发布(未提交/已回滚)的版号一律 404
             row = db.get_version(weighhouse, day, version)
             if row is None:
                 raise HTTPException(
                     404, f"no receipt for {weighhouse}/{day} v{version}")
-            row.pop("_id", None)
             return {"receipts": [row]}
+        # 列表只含已发布版
         return {"receipts": db.list_versions(weighhouse, day)}
 
     # ------------------------------------------------------------------
@@ -139,14 +140,16 @@ def create_app(db_path: Optional[str] = None) -> FastAPI:
         if start_minute > end_minute:
             raise HTTPException(400, "window start must be <= end")
 
-        row = db.get_version(weighhouse, day, version)
-        if row is None:
+        # 同一读快照内取版本回执 + 分钟桶:本次出证的版号、摘要、
+        # 合计与凭证必然来自同一个已提交版本;默认取最近已发布版。
+        snap = db.window_snapshot(weighhouse, day, version)
+        if snap is None:
             raise HTTPException(
                 404, f"no published version for {weighhouse}/{day}"
                 + ("" if version is None else f" v{version}"))
-        version_id = row.pop("_id")
+        row, buckets = snap
 
-        prefix = prefix_aggregates(db.minute_buckets(version_id))
+        prefix = prefix_aggregates(buckets)
         levels = build_levels(prefix)
         proof = build_window_proof(prefix, levels, start_minute, end_minute)
         trip_count = prefix[end_minute][0] - prefix[start_minute][0]
