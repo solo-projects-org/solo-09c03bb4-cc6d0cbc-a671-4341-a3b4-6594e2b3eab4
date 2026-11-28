@@ -1,0 +1,10 @@
+{
+  "slips": [
+    {"ticket_no": "T-0001", "weighed_at": "2026-11-28T07:58:12Z", "net_kg": 12480},
+    {"ticket_no": "T-0002", "weighed_at": "2026-11-28T08:05:41Z", "net_kg": 9870},
+    {"ticket_no": "T-0003", "weighed_at": "2026-11-28T08:23:03Z", "net_kg": 15230},
+    {"ticket_no": "T-0004", "weighed_at": "2026-11-28T09:30:00Z", "net_kg": 6410},
+    {"ticket_no": "T-0005", "weighed_at": "2026-11-28T09:30:59Z", "net_kg": 11005},
+    {"ticket_no": "T-0006", "weighed_at": "2026-11-28T23:59:10Z", "net_kg": 8800}
+  ]
+}
